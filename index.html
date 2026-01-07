@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday Vishakha 🎂</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  background:#0b0b0b;
+  color:#ffcc7a;
+  font-family:'Patrick Hand',cursive;
+  height:100vh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.container{
+  text-align:center;
+  max-width:320px;
+}
+
+h1{
+  font-size:1.8rem;
+  margin-bottom:.6rem;
+}
+
+p{
+  font-size:1rem;
+  opacity:.8;
+  margin-bottom:1.2rem;
+}
+
+#cake{
+  font-size:120px;
+  cursor:pointer;
+  user-select:none;
+  transition:transform .2s ease;
+}
+
+#cake:active{
+  transform:scale(.95);
+}
+
+#message{
+  margin-top:1rem;
+  font-size:1.1rem;
+  opacity:0;
+  transition:opacity 1s ease;
+}
+
+.candle-on{
+  filter:drop-shadow(0 0 15px orange);
+}
+
+.hidden{
+  display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>Happy Birthday Vishakha :)</h1>
+  <p>Click the cake<br>Then blow the candle out</p>
+
+  <div id="cake" class="candle-on">🎂</div>
+
+  <div id="message">You did it ✨<br>Hope today makes you smile :)</div>
+</div>
+
+<script>
+const cake = document.getElementById("cake");
+const msg = document.getElementById("message");
+
+let listening = false;
+let candleOn = true;
+
+cake.addEventListener("click", async () => {
+  if (listening) return;
+
+  cake.textContent = "🎂";
+  candleOn = true;
+  cake.classList.add("candle-on");
+
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    const ctx = new AudioContext();
+    const mic = ctx.createMediaStreamSource(stream);
+    const analyser = ctx.createAnalyser();
+    analyser.fftSize = 512;
+    mic.connect(analyser);
+
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    listening = true;
+
+    function detectBlow(){
+      analyser.getByteFrequencyData(data);
+      const volume = data.reduce((a,b)=>a+b)/data.length;
+
+      if(volume > 60 && candleOn){
+        blowOut();
+        stream.getTracks().forEach(t=>t.stop());
+        ctx.close();
